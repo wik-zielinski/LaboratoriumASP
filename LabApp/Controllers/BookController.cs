@@ -20,12 +20,11 @@ public class BookController(IBookService service) : Controller
     
     // GET /Book/Details/3 - widok
     [HttpGet("Book/Details/{id:int}")]
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
-        var book = service.FindById(id);
+        var book = await service.GetByIdAsync(id);
         if (book is null) return NotFound();
-        ViewBag.Id = id;
-        return View();
+        return View(book);
     }
     
     // (1) query string:  /Book/Echo?name=Ala&count=3
@@ -72,70 +71,155 @@ public class BookController(IBookService service) : Controller
         return Json(new { status = "ok", time = DateTime.Now });
     }
     
-    // GET
-    public IActionResult Index()
+    // GET /Book?page=1&pageSize=5&search=...
+    [HttpGet]
+    public async Task<IActionResult> Index(
+        int page = 1,
+        int pageSize = 5,
+        string? search = null,
+        string? sort = "title",
+        string? dir = "asc")
     {
-        return View(service.FindAll());
+        var result = await service.GetPageAsync(page, pageSize, search, sort, dir);
+        ViewBag.Search = search;
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+        return View(result);
     }
     
+    // GET /Book/Create
     [HttpGet]
     public IActionResult Create()
     {
         return View(new BookFormViewModel());
     }
-    
+
+    // POST /Book/Create
     [HttpPost]
-    public IActionResult Create(BookFormViewModel model)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(BookFormViewModel vm)
     {
+        if (await service.IsbnExistsAsync(vm.Isbn))
+        {
+            ModelState.AddModelError(nameof(vm.Isbn), "Książka o podanym numerze ISBN już istnieje.");
+        }
+
         if (!ModelState.IsValid)
         {
-            return View(model);
+            return View(vm);
         }
-        service.Add(new Book()
+
+        var book = new Book
         {
-            Title = model.Title,
-            Author = model.Author,
-            PublicationDate =  model.PublicationDate,
-            Price =  model.Price,
-            NumPages =  model.NumPages,
-            Isbn =  model.Isbn,
-        });
-        TempData["Success"] =  $"Dodano książkę „{model.Title}”.";
-        return View("Index", BookStoreMemory.Books);
+            Title = vm.Title,
+            Author = vm.Author,
+            PublicationDate = vm.PublicationDate,
+            Price = vm.Price,
+            NumPages = vm.NumPages,
+            Isbn = vm.Isbn
+        };
+
+        await service.AddAsync(book);
+        TempData["Success"] = $"Dodano książkę „{book.Title}”.";
+        return RedirectToAction(nameof(Index)); // PRG
     }
 
     public async Task<IActionResult> ByYear(int year)
     {
-         /* filtruj listę po roku, zwróć widok Index */
-         var books = BookStoreMemory.Books.Where(b => b.PublicationDate.HasValue && b.PublicationDate.Value.Year == year).ToList();
-         
-         return View("Index", books);
+        var result = await service.GetPageAsync(1, 100);
+        var books = result.Items
+            .Where(b => b.PublicationDate.HasValue && b.PublicationDate.Value.Year == year)
+            .ToList();
+
+        return View("Index", new PagedResult<Book>(books, 1, Math.Max(1, books.Count), books.Count));
     }
 
     public async Task<IActionResult> ByIsbn(string isbn)
     {
-         /* znajdź książkę, przekieruj na Details lub NotFound() */
-         // tymczasowe rozwiazanie
-         var book = service.FindAll().FirstOrDefault(b => b.Isbn.Replace("-", "") == isbn);
+        var result = await service.GetPageAsync(1, 100);
+        var book = result.Items.FirstOrDefault(b => b.Isbn.Replace("-", "") == isbn);
 
-         if (book is null) return NotFound();
-         
-         return RedirectToAction(nameof(Details), new { id = book.Id });
+        if (book is null) return NotFound();
+
+        return RedirectToAction(nameof(Details), new { id = book.Id });
     }
 
     public IActionResult Boom() => throw new InvalidOperationException("Celowy wyjątek");
 
+    // GET /Book/Delete/3
     [HttpGet]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var book = service.FindById(id);
+        var book = await service.GetByIdAsync(id);
+        if (book is null) return NotFound();
         return View(book);
     }
-
-    [HttpPost]
-    public IActionResult ConfirmDelete(BookDeleteViewModel vm)
+    
+    // POST /Book/Delete/3
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        service.Delete(vm.Id);
+        var deleted = await service.DeleteAsync(id);
+        if (!deleted) return NotFound();
+
+        TempData["Success"] = "Usunięto książkę.";
         return RedirectToAction(nameof(Index));
+    }
+    
+    // GET /Book/Edit/3
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var book = await service.GetByIdAsync(id);
+        if (book is null) return NotFound();
+
+        var vm = new BookFormViewModel
+        {
+            Id = book.Id,
+            Title = book.Title,
+            Author = book.Author,
+            PublicationDate = book.PublicationDate,
+            Price = book.Price,
+            NumPages = book.NumPages,
+            Isbn = book.Isbn
+        };
+
+        return View(vm);
+    }
+    
+    // POST /Book/Edit/3
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, BookFormViewModel vm)
+    {
+        if (id != vm.Id) return BadRequest();
+
+        if (await service.IsbnExistsAsync(vm.Isbn, excludeId: id))
+        {
+            ModelState.AddModelError(nameof(vm.Isbn), "Inna książka ma już ten numer ISBN.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(vm);
+        }
+
+        var book = new Book
+        {
+            Id = vm.Id,
+            Title = vm.Title,
+            Author = vm.Author,
+            PublicationDate = vm.PublicationDate,
+            Price = vm.Price,
+            NumPages = vm.NumPages,
+            Isbn = vm.Isbn
+        };
+
+        var updated = await service.UpdateAsync(book);
+        if (!updated) return NotFound();
+
+        TempData["Success"] = $"Zaktualizowano książkę „{book.Title}”.";
+        return RedirectToAction(nameof(Index)); // PRG
     }
 }

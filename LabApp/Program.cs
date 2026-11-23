@@ -9,12 +9,11 @@ namespace LabApp;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("pl-PL");
         CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("pl-PL");
         var builder = WebApplication.CreateBuilder(args);
-        var connection = builder.Configuration["Database:ConnectionString"];
 
         // Add services to the container.
         builder.Services.AddScoped<LogActionFilter>();
@@ -23,12 +22,17 @@ public class Program
         builder.Services.AddControllersWithViews(o => o.Filters.Add<GlobalExceptionFilter>());
         
         //Lab 4
-        builder.Services.AddDbContext<AppDbContext>(
-            o => o.UseSqlite(connection)
-            );
+        builder.Services.AddDbContext<AppDbContext>(o =>
+            o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
         builder.Services.AddScoped<IBookService, EfBookService>();
         
         var app = builder.Build();
+        
+        {
+            using var scope = app.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Database.MigrateAsync();
+        }
         
         app.UseStaticFiles();
         app.UseMiddleware<RequestTimingMiddleware>();
@@ -66,6 +70,6 @@ public class Program
             new { controller = "Book", action = "ByYear"});
         app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");   // segmenty opcjonalne
 
-        app.Run();
+        await app.RunAsync();
     }
 }

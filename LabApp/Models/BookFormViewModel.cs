@@ -4,6 +4,8 @@ namespace LabApp.Models;
 
 public class BookFormViewModel : IValidatableObject
 {
+    public int Id { get; set; }
+    
     [Required(ErrorMessage = "Tytuł jest wymagany")]
     [StringLength(200, MinimumLength = 2, ErrorMessage = "Tytuł: 2–200 znaków")]
     [Display(Name = "Tytuł")]
@@ -26,8 +28,7 @@ public class BookFormViewModel : IValidatableObject
     public string Author { get; set; } = "";
     
     
-    // Zadanie 1
-    [Required(ErrorMessage = "Kod wydawcy jest wymagany")]
+    // Zadanie 4
     [RegularExpression(@"^[A-Z]{3}-\d{4}$", ErrorMessage = "Kod wydawcy musi mieć format XXX-0000 (3 wielkie litery i 4 cyfry oddzielone myslnikiem)")]
     [Display(Name = "Kod wydawcy")]
     public string PublisherCode { get; set; } = "";

@@ -1,35 +1,78 @@
-@model IEnumerable<Book>
-
 @{
-    ViewBag.Title = "title";
-    Layout = "_Layout";
+    string NextDir(string column) =>
+        string.Equals(ViewBag.Sort as string, column, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(ViewBag.Dir as string, "asc", StringComparison.OrdinalIgnoreCase)
+            ? "desc"
+            : "asc";
 }
 
-<h2>Lista książek</h2>
-<a class="btn btn-primary mb-3" asp-action="Create" asp-controller="Book">+ Dodaj książke</a>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a class="btn btn-primary" asp-action="Create" asp-controller="Book">+ Dodaj książkę</a>
+
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Szukaj tytułu lub ISBN..." />
+        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+        <input type="hidden" name="sort" value="@ViewBag.Sort" />
+        <input type="hidden" name="dir" value="@ViewBag.Dir" />
+        <button type="submit" class="btn btn-outline-secondary">Szukaj</button>
+    </form>
+</div>
+
 <table class="table">
     <thead>
-    <th>
-        Tytuł
-    </th>
-    <th>
-        Autor
-    </th>
-    <th>
-        Rok
-    </th>
-    <th>Cena</th>
+        <tr>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sort="title"
+                   asp-route-dir="@NextDir("title")"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-pageSize="@Model.PageSize">Tytuł</a>
+            </th>
+            <th>Autor</th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sort="date"
+                   asp-route-dir="@NextDir("date")"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-pageSize="@Model.PageSize">Rok</a>
+            </th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sort="price"
+                   asp-route-dir="@NextDir("price")"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-pageSize="@Model.PageSize">Cena</a>
+            </th>
+            <th>Akcje</th>
+        </tr>
     </thead>
     <tbody>
-        @{
-            foreach (var book in Model)
-            {
-                <partial model=@book name="_BookRow"/>
-            }
+        @foreach (var book in Model.Items)
+        {
+            <partial model="@book" name="_BookRow" />
         }
     </tbody>
 </table>
 
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Stronicowanie">
+        <ul class="pagination">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@p"
+                       asp-route-pageSize="@Model.PageSize"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-sort="@ViewBag.Sort"
+                       asp-route-dir="@ViewBag.Dir">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
 
 @section Styles {
     <style>

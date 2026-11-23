@@ -1,6 +1,9 @@
 @model Book
-<h2>Czy usunąć książkę?</h2>
-<form method="post" asp-action="ConfirmDelete">
-    <input asp-for="Id" type="hidden"/>
+
+<h2>Czy na pewno usunąć książkę „@Model.Title”?</h2>
+<p>Autor: @Model.Author | ISBN: @Model.Isbn</p>
+
+<form method="post" asp-action="Delete" asp-route-id="@Model.Id">
     <button class="btn btn-danger" type="submit">Usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
 </form>
