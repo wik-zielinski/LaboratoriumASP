@@ -1,4 +1,5 @@
 using System.Globalization;
+using LabApp.Areas.Gravity.Data;
 using LabApp.Filters;
 using LabApp.Middleware;
 using LabApp.Models;
@@ -24,7 +25,10 @@ public class Program
         //Lab 4
         builder.Services.AddDbContext<AppDbContext>(o =>
             o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+        builder.Services.AddDbContext<GravityContext>(o =>
+            o.UseSqlite(builder.Configuration.GetConnectionString("Gravity")));
         builder.Services.AddScoped<IBookService, EfBookService>();
+        
         
         var app = builder.Build();
         
@@ -65,6 +69,7 @@ public class Program
             new { controller = "Book", action = "ByIsbn" });                    // regex: dokładnie 13 cyfr
         app.MapControllerRoute("docs", "docs/{*path}",
             new { controller = "Home", action = "Docs" });                      // catch-all
+        app.MapAreaControllerRoute("gravity-area", "Gravity", "Gravity/{controller=Books}/{action=Index}/{id?}");
         app.MapControllerRoute("admin-area", "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
         app.MapControllerRoute("books-archive", "archive/{year:int}/{month:int:range(1,12)}",
             new { controller = "Book", action = "ByYear"});
