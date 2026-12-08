@@ -56,13 +56,6 @@ Po wpisaniu `/Book/Sum?a=x&b=3` otrzymujemy wynik `3`, a kod statusu to `200 OK`
 ### Zadanie 3 – Akcja `/Book/Health`
 Zwraca JSON w formacie `{"status":"ok","time":"..."}` ze statusem `200 OK` oraz nagłówkiem odpowiedzi `Content-Type: application/json; charset=utf-8`. Użycie wbudowanej metody `Json()` w ASP.NET Core automatycznie ustawia właściwy nagłówek `Content-Type` bez konieczności robienia tego ręcznie.
 
-## Zrzuty ekranu (Efekt do zaliczenia)
-
-*(Jeśli umieszczasz zrzuty w repozytorium, zapisz je np. w folderze `screenshots/` i podmień nazwy plików poniżej)*
-* Zakładka Network dla `/Book/Echo?name=Ala`: `![Network Echo](screenshots/echo-network.png)`
-* Postman – poprawny `POST /Book/Import` (`200 OK`): `![Postman 200](screenshots/postman-import-200.png)`
-* Postman – błąd `415 Unsupported Media Type`: `![Postman 415](screenshots/postman-import-415.png)`
-
 ## Lokalizacja wybranych elementów w kodzie
 
 * **Kontroler z akcjami `Hello`, `Status`, `Details`, `Echo`, `Square`, `Import`, `Inspect`, `Sum`, `UserAgent`, `Health`:** `LabApp/Controllers/BookController.cs`.
