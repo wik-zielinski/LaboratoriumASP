@@ -1,0 +1,93 @@
+@model LabApp.Areas.Gravity.Models.Book
+
+@{
+    ViewData["Title"] = "Szczegóły";
+}
+
+<h1>Szczegóły</h1>
+
+<div>
+    <h4>Książka</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Title)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Title)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Isbn13)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Isbn13)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.NumPages)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.NumPages)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.PublicationDate)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.PublicationDate)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Language)
+        </dt>
+        <dd class = "col-sm-10">
+            @Model.Language?.LanguageName
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Publisher)
+        </dt>
+        <dd class = "col-sm-10">
+            @Model.Publisher?.PublisherName
+        </dd>
+        <dt class="col-sm-2">Liczba zamówień</dt>
+        <dd class="col-sm-10">@ViewBag.OrderCount</dd>
+        <dt class="col-sm-2">Średnia cena zamówienia</dt>
+        <dd class="col-sm-10">
+            @(ViewBag.AvgOrderPrice is double avg ? avg.ToString("C") : "brak zamówień")
+        </dd>
+    </dl>
+    <h4>Autorzy i ich pozostałe książki</h4>
+    @if (!Model.Authors.Any())
+    {
+        <p class="text-muted">Brak przypisanych autorów.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var author in Model.Authors)
+            {
+                <li>
+                    <strong>@author.AuthorName</strong>
+                    @{
+                        var otherBooks = author.Books
+                            .Where(b => b.BookId != Model.BookId)
+                            .OrderBy(b => b.Title)
+                            .ToList();
+                    }
+                    @if (otherBooks.Any())
+                    {
+                        <ul>
+                            @foreach (var other in otherBooks)
+                            {
+                                <li>
+                                    <a asp-action="Details" asp-route-id="@other.BookId">@other.Title</a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.BookId">Edytuj</a> |
+    <a asp-action="Index">Powrót do listy</a>
+</div>

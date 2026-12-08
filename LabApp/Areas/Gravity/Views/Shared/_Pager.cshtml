@@ -1,0 +1,24 @@
+@model (int Page, int TotalPages, string? Search)
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Stronicowanie">
+        <ul class="pagination">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="1" asp-route-search="@Model.Search">&laquo;</a>
+            </li>
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search">&lsaquo;</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">@Model.Page / @Model.TotalPages</span>
+            </li>
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search">&rsaquo;</a>
+            </li>
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@Model.TotalPages" asp-route-search="@Model.Search">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}

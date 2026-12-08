@@ -1,0 +1,46 @@
+@model LabApp.Models.PagedResult<PublisherListItem>
+
+@{
+    ViewData["Title"] = "Wydawcy (Gravity)";
+}
+
+<h1>Wydawcy</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Create" class="btn btn-primary">+ Dodaj wydawcę</a>
+
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Szukaj wydawcy..." />
+        <button type="submit" class="btn btn-outline-secondary">Szukaj</button>
+        @if (!string.IsNullOrWhiteSpace(ViewBag.Search as string))
+        {
+            <a asp-action="Index" class="btn btn-outline-danger">Wyczyść</a>
+        }
+    </form>
+</div>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>Wydawca</th>
+        <th>Liczba książek</th>
+        <th>Akcje</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td>@item.PublisherName</td>
+            <td>@item.BookCount</td>
+            <td>
+                <a class="btn btn-light" asp-action="Edit" asp-route-id="@item.PublisherId">Edytuj</a> |
+                <a class="btn btn-info"asp-action="Details" asp-route-id="@item.PublisherId">Szczegóły</a> |
+                <a class="btn btn-danger"asp-action="Delete" asp-route-id="@item.PublisherId">Usuń</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, (string?)ViewBag.Search)" />

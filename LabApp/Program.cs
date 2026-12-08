@@ -4,6 +4,7 @@ using LabApp.Filters;
 using LabApp.Middleware;
 using LabApp.Models;
 using LabApp.Models.Ef;
+using LabApp.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace LabApp;
@@ -26,8 +27,17 @@ public class Program
         builder.Services.AddDbContext<AppDbContext>(o =>
             o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
         builder.Services.AddDbContext<GravityContext>(o =>
-            o.UseSqlite(builder.Configuration.GetConnectionString("Gravity")));
+        {
+            o.UseSqlite(builder.Configuration.GetConnectionString("Gravity"));
+            if (builder.Configuration.GetValue<bool>("EfLazyLoading"))
+            {
+                o.UseLazyLoadingProxies();
+            }
+        });
+        
+        
         builder.Services.AddScoped<IBookService, EfBookService>();
+        builder.Services.AddScoped<PublisherReportRepository>();
         
         
         var app = builder.Build();
@@ -63,9 +73,9 @@ public class Program
 
         //app.MapStaticAssets();
         
-        app.MapControllerRoute("books-by-year", "books/year/{year:int:min(1450)}",
+        app.MapControllerRoute("books-by-year", "book/year/{year:int:min(1450)}",
             new { controller = "Book", action = "ByYear" });                    // ograniczenie int + min
-        app.MapControllerRoute("books-by-isbn", "books/isbn/{isbn:regex(^\\d{{13}}$)}",
+        app.MapControllerRoute("books-by-isbn", "book/isbn/{isbn:regex(^\\d{{13}}$)}",
             new { controller = "Book", action = "ByIsbn" });                    // regex: dokładnie 13 cyfr
         app.MapControllerRoute("docs", "docs/{*path}",
             new { controller = "Home", action = "Docs" });                      // catch-all

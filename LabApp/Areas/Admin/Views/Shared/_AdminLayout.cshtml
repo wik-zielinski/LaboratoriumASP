@@ -1,35 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="pl">
 <head>
-    <meta charset="UTF-8"/>
-    <title>Panel Admina</title>
-    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewBag.Title != null ? $"{ViewBag.Title} - Panel Admina" : "Panel Admina")</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 </head>
-<body>
+<body class="bg-light">
 
-<nav>
-    <a asp-area="Admin"
-       asp-controller="Dashboard"
-       asp-action="Index">
-        Dashboard
-    </a>
-    
-    <a asp-area="Admin"
-       asp-controller="Authors"
-       asp-action="Index">
-        Autorzy
-    </a>
-    
-    <a asp-area=""
-       asp-controller="Home"
-       asp-action="Index">
-        Strona główna
-    </a>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+            Panel Admina
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Przełącz nawigację">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="adminNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Authors" asp-action="Index">
+                        Autorzy
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex">
+                <a class="btn btn-outline-light btn-sm" asp-area="" asp-controller="Home" asp-action="Index">
+                    Strona główna
+                </a>
+            </div>
+        </div>
+    </div>
 </nav>
 
-<div class="container">
-    @RenderBody()
-</div>
+<main class="container py-4">
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            @ok
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+        </div>
+    }
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            @err
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+        </div>
+    }
 
+    @RenderBody()
+</main>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

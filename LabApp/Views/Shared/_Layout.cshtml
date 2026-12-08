@@ -33,8 +33,18 @@
                     <li class="nav-item">
                         <a class="nav-link text-dark" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="Gravity" asp-controller="Book" asp-action="Index">Gravity</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Gravity
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" asp-area="Gravity" asp-controller="Books" asp-action="Index">Książki</a></li>
+                            <li><a class="dropdown-item" asp-area="Gravity" asp-controller="Authors" asp-action="Index">Autorzy</a></li>
+                            <li><a class="dropdown-item" asp-area="Gravity" asp-controller="Publishers" asp-action="Index">Wydawcy</a></li>
+                            <li><a class="dropdown-item" asp-area="Gravity" asp-controller="BookLanguages" asp-action="Index">Języki</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" asp-area="Gravity" asp-controller="Reports" asp-action="Index">Raport (ADO.NET)</a></li>
+                        </ul>
                     </li>
                 </ul>
             </div>
@@ -44,6 +54,7 @@
 <div class="container">
     <main role="main" class="pb-3">
         @if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+        @if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
         @RenderBody()
     </main>
 </div>

@@ -1,0 +1,56 @@
+@model LabApp.Models.PagedResult<Book>
+
+@{
+    ViewData["Title"] = "Książki (Gravity)";
+}
+
+<h1>Książki (Gravity)</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Create" class="btn btn-primary">+ Dodaj książkę</a>
+
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Szukaj tytułu lub autora..." />
+        <button type="submit" class="btn btn-outline-secondary">Szukaj</button>
+        @if (!string.IsNullOrWhiteSpace(ViewBag.Search as string))
+        {
+            <a asp-action="Index" class="btn btn-outline-danger">Wyczyść</a>
+        }
+    </form>
+</div>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>Tytuł</th>
+        <th>Autorzy</th>
+        <th>ISBN-13</th>
+        <th>Liczba stron</th>
+        <th>Data wydania</th>
+        <th>Język</th>
+        <th>Wydawca</th>
+        <th>Akcje</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td>@item.Title</td>
+            <td>@string.Join(", ", item.Authors.Select(a => a.AuthorName))</td>
+            <td>@item.Isbn13</td>
+            <td>@item.NumPages</td>
+            <td>@item.PublicationDate?.ToString("yyyy-MM-dd")</td>
+            <td>@item.Language?.LanguageName</td>
+            <td>@item.Publisher?.PublisherName</td>
+            <td>
+                <a class="btn btn-light" asp-action="Edit" asp-route-id="@item.BookId">Edytuj</a>
+                <a class="btn btn-info"asp-action="Details" asp-route-id="@item.BookId">Szczegóły</a>
+                <a class="btn btn-danger"asp-action="Delete" asp-route-id="@item.BookId">Usuń</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, (string?)ViewBag.Search)" />

@@ -1,24 +1,59 @@
 @model IReadOnlyList<KeyValuePair<string, long>>
 
-<h2>Dashboard Admina</h2>
+<div class="container py-4">
+    <h2 class="mb-4">Dashboard Admina</h2>
 
-<p>Łączna liczba żądań do serwera: <strong>@ViewBag.TotalRequests</strong></p>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title text-muted mb-1">Łączna liczba żądań do serwera</h5>
+            <p class="display-6 fw-bold mb-0">@ViewBag.TotalRequests</p>
+        </div>
+    </div>
 
-<h3>5 najpopularniejszych ścieżek</h3>
-<table>
-    <thead>
-    <tr>
-        <th>Ścieżka</th>
-        <th>Liczba żądań</th>
-    </tr>
-    </thead>
-    <tbody>
-    @foreach (var item in Model)
-    {
-        <tr>
-            <td><code>@item.Key</code></td>
-            <td>@item.Value</td>
-        </tr>
-    }
-    </tbody>
-</table>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h3 class="card-title h5 mb-3">5 najpopularniejszych ścieżek</h3>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ścieżka</th>
+                            <th class="text-end">Liczba żądań</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><code>@item.Key</code></td>
+                                <td class="text-end fw-semibold">@item.Value</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3 class="card-title h5 mb-3">Scalanie zduplikowanych wydawców (Gravity)</h3>
+            
+            <form asp-area="Admin" asp-controller="Dashboard" asp-action="MergePublishers" method="post">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="fromId" class="form-label">ID wydawcy do usunięcia (fromId):</label>
+                        <input id="fromId" name="fromId" type="number" class="form-control" required />
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="toId" class="form-label">ID wydawcy docelowego (toId):</label>
+                        <input id="toId" name="toId" type="number" class="form-control" required />
+                    </div>
+                </div>
+                
+                <button class="btn btn-dark" type="submit">Scal wydawców</button>
+            </form>
+        </div>
+    </div>
+</div>

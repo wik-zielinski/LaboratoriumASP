@@ -1,0 +1,58 @@
+@model List<PublisherStats>
+
+@{
+    ViewData["Title"] = "Raport wydawców (ADO.NET)";
+}
+
+<h1>Raport wydawców – @ViewBag.Mode</h1>
+
+<form asp-area="Gravity" asp-controller="Reports" asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Filtruj nazwę wydawcy (np. harpercollins)..." />
+    </div>
+    <div class="col-md-2">
+        <input type="number" name="top" value="@ViewBag.Top" min="1" max="500" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Pokaż</button>
+        <a asp-area="Gravity" asp-controller="Reports" asp-action="Index" class="btn btn-outline-secondary">Resetuj</a>
+    </div>
+</form>
+
+<div class="mb-3">
+    <a asp-action="Index" asp-route-search="@ViewBag.Search" asp-route-top="@ViewBag.Top" class="btn btn-sm btn-outline-primary">Wersja ADO.NET</a>
+    <a asp-action="IndexLinq" asp-route-search="@ViewBag.Search" asp-route-top="@ViewBag.Top" class="btn btn-sm btn-outline-success">Wersja LINQ (EF Core)</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Brak wydawców spełniających kryteria.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Wydawca</th>
+            <th>Liczba książek</th>
+            <th>Pierwszy rok</th>
+            <th>Ostatni rok</th>
+            <th>Średnia liczba stron</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.Name</td>
+                <td>@item.BookCount</td>
+                <td>@(item.FirstYear ?? "-")</td>
+                <td>@(item.LastYear ?? "-")</td>
+                <td>@item.AvgPages.ToString("F1")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
