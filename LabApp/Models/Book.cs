@@ -17,4 +17,6 @@ public class Book
     [Required]
     [StringLength(150)]
     public string Author { get; set; } = "";          // tymczasowo tekst; w Lab 5 zamienimy na relację N:M (model wzorowany na bazie gravity.db)
+    [StringLength(256)]
+    public string? CreatedBy { get; set; }
 }

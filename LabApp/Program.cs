@@ -1,10 +1,14 @@
 using System.Globalization;
 using LabApp.Areas.Gravity.Data;
+using LabApp.Authorization;
 using LabApp.Filters;
 using LabApp.Middleware;
 using LabApp.Models;
 using LabApp.Models.Ef;
 using LabApp.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LabApp;
@@ -20,8 +24,12 @@ public class Program
         // Add services to the container.
         builder.Services.AddScoped<LogActionFilter>();
         builder.Services.AddSingleton<RequestStats>();
-        //Lab 3
-        builder.Services.AddControllersWithViews(o => o.Filters.Add<GlobalExceptionFilter>());
+        // Lab 3 + Lab 6 (Zadanie F1)
+        builder.Services.AddControllersWithViews(o =>
+        {
+            o.Filters.Add<GlobalExceptionFilter>();
+            o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+        });
         
         //Lab 4
         builder.Services.AddDbContext<AppDbContext>(o =>
@@ -35,6 +43,34 @@ public class Program
             }
         });
         
+        // Lab 6 – Identity
+        builder.Services.AddIdentity<IdentityUser, IdentityRole>(o =>
+            {
+                o.Password.RequiredLength = 8;
+                o.Password.RequireDigit = true;
+                o.Password.RequireUppercase = true;
+                o.Password.RequireNonAlphanumeric = false;
+                o.User.RequireUniqueEmail = true;
+                o.Lockout.MaxFailedAccessAttempts = 5;
+            })
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
+
+        builder.Services.ConfigureApplicationCookie(o =>
+        {
+            o.LoginPath = "/Account/Login";
+            o.AccessDeniedPath = "/Account/AccessDenied";
+        });
+        
+        builder.Services.AddSingleton<IAuthorizationHandler, BookOwnerAuthorizationHandler>();
+
+        builder.Services.AddAuthorization(o =>
+        {
+            o.AddPolicy("AdminOnly",      p => p.RequireRole("Admin"));
+            o.AddPolicy("CanDeleteBooks", p => p.RequireClaim("permission", "books.delete"));
+            o.AddPolicy("CanEdit",        p => p.RequireRole("Admin", "Editor"));
+            o.AddPolicy("BookOwner",      p => p.AddRequirements(new BookOwnerRequirement()));
+        });
         
         builder.Services.AddScoped<IBookService, EfBookService>();
         builder.Services.AddScoped<PublisherReportRepository>();
@@ -44,8 +80,7 @@ public class Program
         
         {
             using var scope = app.Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            await db.Database.MigrateAsync();
+            await DbSeeder.InitializeAsync(scope.ServiceProvider);
         }
         
         app.UseStaticFiles();
@@ -67,8 +102,16 @@ public class Program
         app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
         
         app.UseHttpsRedirection();
+        // Lab 6 (Zadanie E1) – Content-Security-Policy
+        app.Use(async (ctx, next) =>
+        {
+            ctx.Response.Headers["Content-Security-Policy"] =
+                "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com";
+            await next();
+        });
         app.UseRouting();
-
+        
+        app.UseAuthentication();
         app.UseAuthorization();
 
         //app.MapStaticAssets();

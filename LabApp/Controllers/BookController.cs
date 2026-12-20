@@ -1,13 +1,14 @@
 using System.Text;
 using LabApp.Filters;
 using LabApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LabApp.Controllers;
 
 [MeasureTime]
 [ServiceFilter(typeof(LogActionFilter))]
-public class BookController(IBookService service) : Controller
+public class BookController(IBookService service, IAuthorizationService authorizationService) : Controller
 {
 // (0) GET /Book/Hello - zwykły tekst
     [SecondActionFilter("Filtr-A", Order = 1)]
@@ -89,6 +90,7 @@ public class BookController(IBookService service) : Controller
     
     // GET /Book/Create
     [HttpGet]
+    [Authorize]
     public IActionResult Create()
     {
         return View(new BookFormViewModel());
@@ -96,6 +98,7 @@ public class BookController(IBookService service) : Controller
 
     // POST /Book/Create
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(BookFormViewModel vm)
     {
@@ -116,9 +119,10 @@ public class BookController(IBookService service) : Controller
             PublicationDate = vm.PublicationDate,
             Price = vm.Price,
             NumPages = vm.NumPages,
-            Isbn = vm.Isbn
+            Isbn = vm.Isbn,
+            CreatedBy = User.Identity?.Name
         };
-
+        
         await service.AddAsync(book);
         TempData["Success"] = $"Dodano książkę „{book.Title}”.";
         return RedirectToAction(nameof(Index)); // PRG
@@ -148,6 +152,7 @@ public class BookController(IBookService service) : Controller
 
     // GET /Book/Delete/3
     [HttpGet]
+    [Authorize(Policy = "CanDeleteBooks")]
     public async Task<IActionResult> Delete(int id)
     {
         var book = await service.GetByIdAsync(id);
@@ -157,6 +162,7 @@ public class BookController(IBookService service) : Controller
     
     // POST /Book/Delete/3
     [HttpPost, ActionName("Delete")]
+    [Authorize(Policy = "CanDeleteBooks")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
@@ -169,6 +175,7 @@ public class BookController(IBookService service) : Controller
     
     // GET /Book/Edit/3
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Edit(int id)
     {
         var book = await service.GetByIdAsync(id);
@@ -190,6 +197,7 @@ public class BookController(IBookService service) : Controller
     
     // POST /Book/Edit/3
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, BookFormViewModel vm)
     {
@@ -221,5 +229,14 @@ public class BookController(IBookService service) : Controller
 
         TempData["Success"] = $"Zaktualizowano książkę „{book.Title}”.";
         return RedirectToAction(nameof(Index)); // PRG
+    }
+    
+    // GET: /Book/Xss?comment=...&unsafeMode=false
+    [HttpGet]
+    public IActionResult Xss(string? comment, bool unsafeMode = false)
+    {
+        ViewBag.Comment = comment;
+        ViewBag.Unsafe = unsafeMode;
+        return View();
     }
 }

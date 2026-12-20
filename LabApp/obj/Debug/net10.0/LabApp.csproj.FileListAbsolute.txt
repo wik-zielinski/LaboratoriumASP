@@ -119,7 +119,6 @@ C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\rjsmcshtml
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\scopedcss\bundle\LabApp.styles.css
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\scopedcss\projectbundle\LabApp.bundle.scp.css
-C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\n2ew5jnhjg-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\m92ai19dgs-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\1hep0p5gwo-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\lh2e4z9yf1-{0}-t1cqhe9u97-t1cqhe9u97.gz
@@ -300,10 +299,7 @@ C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\HotReload\
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\HotReload\browser-tools-key.public.json
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\HotReload\browser-tools-key.private.json
-C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\xl3zs78b0m-{0}-tchfgznwy8-tchfgznwy8.gz
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\3t0e42crho-{0}-p205sh3dds-p205sh3dds.gz
-C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\3cm5x27h29-{0}-v1vy2to33n-v1vy2to33n.gz
-C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\4xmd3j7d3v-{0}-ysew0n4kjn-ysew0n4kjn.gz
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\n5zcv0uzke-{0}-vpkda71aa4-vpkda71aa4.gz
 C:\Users\Student\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\n5zcv0uzke-{0}-vpkda71aa4-vpkda71aa4.gz
 C:\Users\Student\RiderProjects\LaboratoriumASP\LabApp\bin\Debug\net10.0\Humanizer.dll
@@ -859,3 +855,9 @@ C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\bin\Debug\net10.0\runtimes\w
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\bin\Debug\net10.0\runtimes\win-x86\native\msalruntime_x86.dll
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\bin\Debug\net10.0\Castle.Core.dll
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Proxies.dll
+C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\xl3zs78b0m-{0}-rjdcloqhyr-rjdcloqhyr.gz
+C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\3cm5x27h29-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
+C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\4xmd3j7d3v-{0}-s4lgjzma9z-s4lgjzma9z.gz
+C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\qnou1ptz7q-{0}-nkklmtdbv7-nkklmtdbv7.gz
+C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\n2ew5jnhjg-{0}-er7okwjiw7-er7okwjiw7.gz

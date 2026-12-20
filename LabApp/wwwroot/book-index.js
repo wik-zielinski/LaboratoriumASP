@@ -1,0 +1,1 @@
+console.log("Skrypt z widoku Book/Index został pomyślnie uruchomiony!");

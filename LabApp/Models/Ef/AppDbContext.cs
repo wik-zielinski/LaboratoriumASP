@@ -1,21 +1,24 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace LabApp.Models.Ef;
 
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<IdentityUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
     public DbSet<Book> Books => Set<Book>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
+        base.OnModelCreating(mb);
+        
         mb.Entity<Book>(e =>
         {
             e.Property(x => x.Price).HasPrecision(10, 2);
             e.HasIndex(x => x.Isbn).IsUnique();
         });
         
-        //base.OnModelCreating(modelBuilder);
         mb.Entity<Book>().HasData(
             new Book { Id = 1,  Title = "Solaris",             Isbn = "978-83-08-06534-1", PublicationDate = new(1961, 1, 1), NumPages = 204, Price = 39.90m, Author = "Stanisław Lem" },
             new Book { Id = 2,  Title = "Cyberiada",           Isbn = "978-83-08-06535-8", PublicationDate = new(1965, 1, 1), NumPages = 296, Price = 44.00m, Author = "Stanisław Lem" },

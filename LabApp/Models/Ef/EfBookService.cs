@@ -63,6 +63,7 @@ public class EfBookService(AppDbContext db) : IBookService
         if (existing is null) return false;
 
         db.Entry(existing).CurrentValues.SetValues(book);
+        db.Entry(existing).Property(b => b.CreatedBy).IsModified = false;
         await db.SaveChangesAsync();
         return true;
     }

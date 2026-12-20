@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Brak dostępu";
+}
+
+<div class="alert alert-danger mt-4">
+    <h2 class="alert-heading">Brak dostępu (403)</h2>
+    <p>Nie masz wymaganych uprawnień do wyświetlenia żądanej strony.</p>
+    @if (ViewData["ReturnUrl"] is string url && !string.IsNullOrEmpty(url))
+    {
+        <p class="mb-0"><small class="text-muted">Zasób: <code>@url</code></small></p>
+    }
+</div>
+<a asp-controller="Book" asp-action="Index" class="btn btn-secondary">Powrót do książek</a>

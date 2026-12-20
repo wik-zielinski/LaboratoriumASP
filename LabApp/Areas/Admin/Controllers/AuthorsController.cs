@@ -1,9 +1,11 @@
 using LabApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LabApp.Areas.Admin.Controllers;
 
 [Area("Admin")]
+[Authorize(Policy = "AdminOnly")]
 public class AuthorsController : Controller
 {
     [HttpGet]

@@ -13,5 +13,10 @@
     <dt class="col-sm-3">Cena</dt>
     <dd class="col-sm-9">@Model.Price.ToString("C")</dd>
 </dl>
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light">Edytuj</a>
+@if (User.IsInRole("Admin") ||
+     (!string.IsNullOrEmpty(Model.CreatedBy) &&
+      string.Equals(Model.CreatedBy, User.Identity?.Name, StringComparison.OrdinalIgnoreCase)))
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light">Edytuj</a>
+}
 <a asp-action="Index" class="btn btn-secondary">Powrót</a>
