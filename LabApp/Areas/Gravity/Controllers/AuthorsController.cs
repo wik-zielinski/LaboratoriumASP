@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using LabApp.Areas.Gravity.Data;
 using LabApp.Areas.Gravity.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace LabApp.Areas.Gravity.Controllers
 {
@@ -64,6 +65,7 @@ namespace LabApp.Areas.Gravity.Controllers
         }
 
         // GET: Gravity/Authors/Create
+        [Authorize(Policy = "GravityWrite")]
         public IActionResult Create()
         {
             return View();
@@ -73,6 +75,7 @@ namespace LabApp.Areas.Gravity.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
+        [Authorize(Policy = "GravityWrite")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("AuthorId,AuthorName")] Author author)
         {
@@ -86,6 +89,7 @@ namespace LabApp.Areas.Gravity.Controllers
         }
 
         // GET: Gravity/Authors/Edit/5
+        [Authorize(Policy = "GravityWrite")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -105,6 +109,7 @@ namespace LabApp.Areas.Gravity.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
+        [Authorize(Policy = "GravityWrite")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("AuthorId,AuthorName")] Author author)
         {
@@ -137,6 +142,7 @@ namespace LabApp.Areas.Gravity.Controllers
         }
 
         // GET: Gravity/Authors/Delete/5
+        [Authorize(Policy = "GravityWrite")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -156,6 +162,7 @@ namespace LabApp.Areas.Gravity.Controllers
 
         // POST: Gravity/Authors/Delete/5
         [HttpPost, ActionName("Delete")]
+        [Authorize(Policy = "GravityWrite")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {

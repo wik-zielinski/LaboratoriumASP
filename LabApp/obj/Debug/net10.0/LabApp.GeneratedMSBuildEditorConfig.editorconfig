@@ -115,6 +115,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcR3Jhdml0eVxWaWV3c1xCb29rc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/ziome/RiderProjects/LaboratoriumASP/LabApp/Areas/Gravity/Views/Books/_AuthorLookup.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcR3Jhdml0eVxWaWV3c1xCb29rc1xfQXV0aG9yTG9va3VwLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/ziome/RiderProjects/LaboratoriumASP/LabApp/Areas/Gravity/Views/Books/_PublisherLookup.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcR3Jhdml0eVxWaWV3c1xCb29rc1xfUHVibGlzaGVyTG9va3VwLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/ziome/RiderProjects/LaboratoriumASP/LabApp/Areas/Gravity/Views/Publishers/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcR3Jhdml0eVxWaWV3c1xQdWJsaXNoZXJzXENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 

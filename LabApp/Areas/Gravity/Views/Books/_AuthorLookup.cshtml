@@ -1,0 +1,23 @@
+@model Book
+@{
+    var selectedAuthors = ViewBag.SelectedAuthors as List<Author>
+                          ?? Model?.Authors?.OrderBy(a => a.AuthorName).ToList()
+                          ?? new List<Author>();
+}
+
+<div class="mb-3" data-author-lookup>
+    <label for="AuthorIds" class="form-label">Autorzy</label>
+    <div class="input-group mb-1">
+        <input type="search" class="form-control" data-lookup-filter autocomplete="off"
+               placeholder="Fragment nazwiska autora, np. tolkien" />
+        <button type="button" class="btn btn-outline-secondary" data-lookup-button>Szukaj</button>
+    </div>
+    <select id="AuthorIds" name="AuthorIds" class="form-select" multiple size="6">
+        @foreach (var author in selectedAuthors)
+        {
+            <option value="@author.AuthorId" selected>@author.AuthorName</option>
+        }
+    </select>
+    <div class="form-text" data-lookup-info>Wpisz co najmniej 2 znaki nazwiska autora. Przytrzymaj Ctrl, aby wybrać wielu.</div>
+    <span class="text-danger">@Html.ValidationMessage("AuthorIds")</span>
+</div>

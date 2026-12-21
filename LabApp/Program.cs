@@ -60,6 +60,9 @@ public class Program
         {
             o.LoginPath = "/Account/Login";
             o.AccessDeniedPath = "/Account/AccessDenied";
+            // dla /api zamiast przekierowania zwracamy 401/403 – strony MVC działają jak dotąd
+            o.Events.OnRedirectToLogin = ctx => ApiAwareRedirect(ctx.HttpContext, ctx.RedirectUri, StatusCodes.Status401Unauthorized);
+            o.Events.OnRedirectToAccessDenied = ctx => ApiAwareRedirect(ctx.HttpContext, ctx.RedirectUri, StatusCodes.Status403Forbidden);
         });
         
         builder.Services.AddSingleton<IAuthorizationHandler, BookOwnerAuthorizationHandler>();
@@ -69,6 +72,7 @@ public class Program
             o.AddPolicy("AdminOnly",      p => p.RequireRole("Admin"));
             o.AddPolicy("CanDeleteBooks", p => p.RequireClaim("permission", "books.delete"));
             o.AddPolicy("CanEdit",        p => p.RequireRole("Admin", "Editor"));
+            o.AddPolicy("GravityWrite",   p => p.RequireRole("Admin", "Editor"));
             o.AddPolicy("BookOwner",      p => p.AddRequirements(new BookOwnerRequirement()));
         });
         
@@ -99,7 +103,9 @@ public class Program
             app.UseDeveloperExceptionPage(); // To generuje czytelną stronę błędu
         }
         
-        app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
+        app.UseWhen(
+            ctx => !ctx.Request.Path.StartsWithSegments("/api"),
+            branch => branch.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}"));
         
         app.UseHttpsRedirection();
         // Lab 6 (Zadanie E1) – Content-Security-Policy
@@ -129,5 +135,15 @@ public class Program
         app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");   // segmenty opcjonalne
 
         await app.RunAsync();
+    }
+    
+    private static Task ApiAwareRedirect(HttpContext http, string redirectUri, int apiStatus)
+    {
+        if (http.Request.Path.StartsWithSegments("/api"))
+            http.Response.StatusCode = apiStatus;
+        else
+            http.Response.Redirect(redirectUri);
+
+        return Task.CompletedTask;
     }
 }

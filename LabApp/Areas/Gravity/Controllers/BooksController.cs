@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using LabApp.Areas.Gravity.Data;
 using LabApp.Areas.Gravity.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace LabApp.Areas.Gravity.Controllers
 {
@@ -84,93 +85,108 @@ namespace LabApp.Areas.Gravity.Controllers
             return View(book);
         }
 
-        // GET: Gravity/Book/Create
+        // GET: Gravity/Books/Create
+        [Authorize(Policy = "GravityWrite")]
         public IActionResult Create()
         {
-            PopulateSelectLists();
+            PopulateLanguageList();
             return View();
         }
 
-        // POST: Gravity/Book/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // POST: Gravity/Books/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Title,Isbn13,LanguageId,NumPages,PublicationDate,PublisherId")] Book book)
+        [Authorize(Policy = "GravityWrite")]
+        public async Task<IActionResult> Create(
+            [Bind("Title,Isbn13,LanguageId,NumPages,PublicationDate,PublisherId")] Book book,
+            int[] AuthorIds)
         {
+            if (book.PublisherId is int pid && !await _context.Publishers.AnyAsync(p => p.PublisherId == pid))
+                ModelState.AddModelError(nameof(Book.PublisherId), "Wybrany wydawca nie istnieje");
+
+            var authors = await LoadAndValidateAuthorsAsync(AuthorIds);
+
             if (ModelState.IsValid)
             {
+                foreach (var author in authors)
+                    book.Authors.Add(author);
+
                 _context.Add(book);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            PopulateSelectLists();
+
+            PopulateLanguageList(book.LanguageId);
+            await LoadPublisherNameAsync(book.PublisherId);
+            ViewBag.SelectedAuthors = authors;
             return View(book);
         }
 
-        // GET: Gravity/Book/Edit/5
+        // GET: Gravity/Books/Edit/5
+        [Authorize(Policy = "GravityWrite")]
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var book = await _context.Books
                 .Include(b => b.Authors)
                 .FirstOrDefaultAsync(b => b.BookId == id);
-            
-            if (book == null)
-            {
-                return NotFound();
-            }
-            PopulateSelectLists();
+
+            if (book == null) return NotFound();
+
+            PopulateLanguageList(book.LanguageId);
+            await LoadPublisherNameAsync(book.PublisherId);
             return View(book);
         }
 
-        // POST: Gravity/Book/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // POST: Gravity/Books/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("BookId,Title,Isbn13,LanguageId,NumPages,PublicationDate,PublisherId")] Book book)
+        [Authorize(Policy = "GravityWrite")]
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("BookId,Title,Isbn13,LanguageId,NumPages,PublicationDate,PublisherId")] Book book,
+            int[] AuthorIds)
         {
-            if (id != book.BookId)
-            {
-                return NotFound();
-            }
+            if (id != book.BookId) return NotFound();
+
+            if (book.PublisherId is int pid && !await _context.Publishers.AnyAsync(p => p.PublisherId == pid))
+                ModelState.AddModelError(nameof(Book.PublisherId), "Wybrany wydawca nie istnieje");
+
+            var authors = await LoadAndValidateAuthorsAsync(AuthorIds);
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(book);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!BookExists(book.BookId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                var existing = await _context.Books
+                    .Include(b => b.Authors)
+                    .FirstOrDefaultAsync(b => b.BookId == id);
+
+                if (existing == null) return NotFound();
+
+                existing.Title = book.Title;
+                existing.Isbn13 = book.Isbn13;
+                existing.LanguageId = book.LanguageId;
+                existing.NumPages = book.NumPages;
+                existing.PublicationDate = book.PublicationDate;
+                existing.PublisherId = book.PublisherId;
+
+                existing.Authors.Clear();
+                foreach (var author in authors)
+                    existing.Authors.Add(author);
+
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            book.Authors = await _context.Books
-                .AsNoTracking()
-                .Where(b => b.BookId == id)
-                .SelectMany(b => b.Authors)
-                .ToListAsync();
-            ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId", book.LanguageId);
-            ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId", book.PublisherId);
+
+            book.Authors = authors;
+            PopulateLanguageList(book.LanguageId);
+            await LoadPublisherNameAsync(book.PublisherId);
+            ViewBag.SelectedAuthors = authors;
             return View(book);
         }
-
+        
         // GET: Gravity/Book/Delete/5
+        [Authorize(Policy = "GravityWrite")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -192,6 +208,7 @@ namespace LabApp.Areas.Gravity.Controllers
 
         // POST: Gravity/Book/Delete/5
         [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+        [Authorize(Policy = "GravityWrite")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var book = await _context.Books.Include(b => b.Authors).FirstOrDefaultAsync(b => b.BookId == id);
@@ -215,18 +232,27 @@ namespace LabApp.Areas.Gravity.Controllers
             return _context.Books.Any(e => e.BookId == id);
         }
         
-        private void PopulateSelectLists(int? languageId = null, int? publisherId = null)
+        private void PopulateLanguageList(int? languageId = null)
         {
             ViewData["LanguageId"] = new SelectList(
                 _context.BookLanguages.AsNoTracking().OrderBy(l => l.LanguageName),
                 "LanguageId", "LanguageName", languageId);
+        }
 
-            ViewData["PublisherId"] = new SelectList(
-                _context.Publishers.AsNoTracking().OrderBy(p => p.PublisherName),
-                "PublisherId", "PublisherName", publisherId);
+        private async Task LoadPublisherNameAsync(int? publisherId)
+        {
+            if (publisherId is int pid)
+            {
+                ViewBag.PublisherName = await _context.Publishers
+                    .AsNoTracking()
+                    .Where(p => p.PublisherId == pid)
+                    .Select(p => p.PublisherName)
+                    .FirstOrDefaultAsync();
+            }
         }
         
         [HttpPost]
+        [Authorize(Policy = "GravityWrite")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveAuthor(int bookId, int authorId)
         {
@@ -245,6 +271,22 @@ namespace LabApp.Areas.Gravity.Controllers
             }
 
             return RedirectToAction(nameof(Edit), new { id = bookId });
+        }
+        
+        private async Task<List<Author>> LoadAndValidateAuthorsAsync(int[]? authorIds)
+        {
+            var distinctIds = (authorIds ?? Array.Empty<int>()).Distinct().ToArray();
+            if (distinctIds.Length == 0) return new List<Author>();
+
+            var authors = await _context.Authors
+                .Where(a => distinctIds.Contains(a.AuthorId))
+                .OrderBy(a => a.AuthorName)
+                .ToListAsync();
+
+            if (authors.Count != distinctIds.Length)
+                ModelState.AddModelError("AuthorIds", "Co najmniej jeden z wybranych autorów nie istnieje.");
+
+            return authors;
         }
     }
 }

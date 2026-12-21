@@ -859,5 +859,6 @@ C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\bin\Debug\net10.0\Microsoft.
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\xl3zs78b0m-{0}-rjdcloqhyr-rjdcloqhyr.gz
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\3cm5x27h29-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\4xmd3j7d3v-{0}-s4lgjzma9z-s4lgjzma9z.gz
-C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\qnou1ptz7q-{0}-nkklmtdbv7-nkklmtdbv7.gz
 C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\n2ew5jnhjg-{0}-er7okwjiw7-er7okwjiw7.gz
+C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\jcfw8qq0q6-{0}-nkklmtdbv7-nkklmtdbv7.gz
+C:\Users\ziome\RiderProjects\LaboratoriumASP\LabApp\obj\Debug\net10.0\compressed\6nwi2r6w3f-{0}-3gpz9wpqp7-3gpz9wpqp7.gz
