@@ -58,6 +58,7 @@ public class PublishersApiController : ControllerBase    // ControllerBase – A
 
     [HttpPost]
     [Authorize(Policy = "GravityWrite")]
+    [IgnoreAntiforgeryToken]
     [ProducesResponseType(typeof(PublisherDetailsDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

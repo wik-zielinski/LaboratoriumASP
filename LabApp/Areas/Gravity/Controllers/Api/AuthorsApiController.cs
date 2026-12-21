@@ -24,10 +24,15 @@ public class AuthorsApiController : ControllerBase
         [FromQuery, Range(1, 50)] int limit = 20,
         CancellationToken ct = default)
     {
-        var pattern = $"%{name.Trim()}%";
+        var escaped = name.Trim()
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
+        var pattern = $"%{escaped}%";
+
         var items = await _db.Authors
             .AsNoTracking()
-            .Where(a => a.AuthorName != null && EF.Functions.Like(a.AuthorName, pattern))
+            .Where(a => a.AuthorName != null && EF.Functions.Like(a.AuthorName, pattern, "\\"))
             .OrderBy(a => a.AuthorName)
             .Take(limit)
             .Select(a => new AuthorOptionDto(a.AuthorId, a.AuthorName!))

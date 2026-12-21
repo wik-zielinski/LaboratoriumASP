@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Szczegóły";
+    var canWrite = User.IsInRole("Admin") || User.IsInRole("Editor");
 }
 
 <h1>Szczegóły</h1>
@@ -88,6 +89,10 @@
     }
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.BookId">Edytuj</a> |
+    @if (canWrite)
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.BookId">Edytuj</a>
+        @:|
+    }
     <a asp-action="Index">Powrót do listy</a>
 </div>

@@ -181,6 +181,9 @@ public class BookController(IBookService service, IAuthorizationService authoriz
         var book = await service.GetByIdAsync(id);
         if (book is null) return NotFound();
 
+        var auth = await authorizationService.AuthorizeAsync(User, book, "BookOwner");
+        if (!auth.Succeeded) return Forbid();
+
         var vm = new BookFormViewModel
         {
             Id = book.Id,
@@ -194,7 +197,7 @@ public class BookController(IBookService service, IAuthorizationService authoriz
 
         return View(vm);
     }
-    
+
     // POST /Book/Edit/3
     [HttpPost]
     [Authorize]
@@ -202,6 +205,12 @@ public class BookController(IBookService service, IAuthorizationService authoriz
     public async Task<IActionResult> Edit(int id, BookFormViewModel vm)
     {
         if (id != vm.Id) return BadRequest();
+
+        var existing = await service.GetByIdAsync(id);
+        if (existing is null) return NotFound();
+
+        var auth = await authorizationService.AuthorizeAsync(User, existing, "BookOwner");
+        if (!auth.Succeeded) return Forbid();
 
         if (await service.IsbnExistsAsync(vm.Isbn, excludeId: id))
         {

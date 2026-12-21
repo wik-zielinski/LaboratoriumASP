@@ -36,6 +36,26 @@ public class AuthorsApiControllerTests : IDisposable
         Assert.Single(list);
         Assert.DoesNotContain(list, a => a.Id == 4);
     }
+    
+    [Fact]
+    public async Task Search_EscapesLikeWildcards_PercentAndUnderscore()
+    {
+        using (var seedCtx = _db.CreateContext())
+        {
+            seedCtx.Authors.AddRange(
+                new LabApp.Areas.Gravity.Models.Author { AuthorId = 10, AuthorName = "100% Autor" },
+                new LabApp.Areas.Gravity.Models.Author { AuthorId = 11, AuthorName = "1000 Autor" },
+                new LabApp.Areas.Gravity.Models.Author { AuthorId = 12, AuthorName = "Jan_Kowalski" },
+                new LabApp.Areas.Gravity.Models.Author { AuthorId = 13, AuthorName = "JanXKowalski" });
+            seedCtx.SaveChanges();
+        }
+
+        var percentResults = await Search("100%");
+        Assert.Equal(new[] { "100% Autor" }, percentResults.Select(a => a.Name));
+
+        var underscoreResults = await Search("jan_k");
+        Assert.Equal(new[] { "Jan_Kowalski" }, underscoreResults.Select(a => a.Name));
+    }
 
     public void Dispose() => _db.Dispose();
 }
